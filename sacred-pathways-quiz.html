@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sacred Pathways — Spiritual Temperament Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2430;
+    --ink-soft:#2A3444;
+    --cream:#F6F1E4;
+    --cream-dim:#EBE3CE;
+    --gold:#B8863B;
+    --gold-light:#D6AF6E;
+    --teal:#4C7A78;
+    --burgundy:#7A3B3B;
+    --line: rgba(27,36,48,0.14);
+    --line-dark: rgba(27,36,48,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--burgundy);
+    margin:0 0 14px 0;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    margin:0;
+  }
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    padding:36px 24px 80px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---------- Trail (signature progress element) ---------- */
+  .trail-wrap{
+    margin-bottom:44px;
+  }
+  .trail-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:rgba(27,36,48,0.5);
+    letter-spacing:.08em;
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .trail-track{
+    height:3px;
+    border-radius:2px;
+    background:rgba(27,36,48,0.12);
+    overflow:hidden;
+  }
+  .trail-fill{
+    height:100%;
+    background:var(--gold);
+    border-radius:2px;
+    width:0%;
+    transition:width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ flex:1; display:flex; flex-direction:column; }
+  .hidden{ display:none !important; }
+
+  /* Intro */
+  .intro{ display:flex; flex-direction:column; justify-content:center; flex:1; padding-top:6vh;}
+  .intro h1{ font-size:44px; line-height:1.08; margin-bottom:18px; }
+  .intro h1 em{ font-style:italic; color:var(--burgundy); }
+  .intro p{ font-size:17px; line-height:1.65; color:rgba(27,36,48,0.78); max-width:56ch; margin-bottom:10px;}
+  .intro .fine{ font-size:13px; color:rgba(27,36,48,0.45); margin-top:28px; line-height:1.6;}
+  .paths-preview{
+    display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 34px;
+  }
+  .path-chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.04em;
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:6px 12px;
+    background:#fff;
+  }
+
+  button.primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    padding:15px 28px;
+    border-radius:4px;
+    cursor:pointer;
+    width:fit-content;
+    transition:background .2s ease, transform .2s ease;
+    letter-spacing:.01em;
+  }
+  button.primary:hover{ background:var(--gold-light); transform:translateY(-1px); }
+  button.primary:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  button.primary:disabled{ opacity:.35; cursor:not-allowed; transform:none; }
+
+  button.ghost{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:14px;
+    background:transparent;
+    color:rgba(27,36,48,0.7);
+    border:1px solid var(--line);
+    padding:12px 22px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  button.ghost:hover{ color:var(--ink); border-color:rgba(27,36,48,0.4); background:rgba(27,36,48,0.04); }
+  button.ghost:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+
+  /* Question section */
+  .section-head{ margin-bottom:8px; }
+  .section-head .sub{ font-size:14px; color:rgba(27,36,48,0.5); margin-top:8px; line-height:1.5;}
+
+  .question{
+    padding:36px 0 22px;
+  }
+  .question p{
+    font-family:'Fraunces',serif;
+    font-weight:400;
+    font-size:24px;
+    line-height:1.4;
+    color:var(--ink);
+    margin:0 0 30px 0;
+    max-width:58ch;
+  }
+  .scale{
+    display:flex;
+    gap:8px;
+  }
+  .scale button{
+    flex:1;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    background:transparent;
+    border:1px solid var(--line);
+    color:rgba(27,36,48,0.55);
+    padding:11px 4px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .scale button:hover{ border-color:var(--gold); color:var(--ink); }
+  .scale button.selected{
+    background:var(--gold);
+    border-color:var(--gold);
+    color:var(--ink);
+    font-weight:600;
+  }
+  .scale-caption{
+    display:flex; justify-content:space-between;
+    font-size:10.5px; color:rgba(27,36,48,0.35);
+    margin-top:6px;
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.03em;
+  }
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:36px;
+  }
+
+  /* Results */
+  .results h1{ font-size:34px; margin-bottom:6px;}
+  .results .sub{ color:rgba(27,36,48,0.65); font-size:15px; margin-bottom:34px; line-height:1.6; max-width:58ch;}
+
+  .chart-wrap{
+    display:flex; justify-content:center; margin:6px 0 36px;
+  }
+
+  .top-picks{ margin-bottom:38px; }
+  .pick-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(27,36,48,0.05);
+  }
+  .pick-visual{
+    height:110px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .pick-body{ padding:20px 24px 24px; }
+  .pick-card .pick-top{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:8px;
+  }
+  .pick-card h3{ font-size:21px; color:var(--ink); }
+  .pick-card .score{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--burgundy);
+    font-weight:500;
+  }
+  .pick-card p{ font-size:14.5px; line-height:1.55; color:#3a3226; margin:0;}
+
+  .all-scores{ margin-top:8px; }
+  .all-scores .row-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:rgba(27,36,48,0.45);
+    margin-bottom:14px;
+  }
+  .score-row{
+    display:grid;
+    grid-template-columns:26px 140px 1fr 34px;
+    align-items:center;
+    gap:12px;
+    padding:8px 0;
+  }
+  .row-icon{
+    width:26px; height:26px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .score-row .name{ font-size:13.5px; color:rgba(27,36,48,0.85); }
+  .bar-track{ height:6px; background:rgba(27,36,48,0.1); border-radius:3px; overflow:hidden;}
+  .bar-fill{ height:100%; background:var(--gold); border-radius:3px; transition:width .6s ease;}
+  .score-row .num{ font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:right; color:rgba(27,36,48,0.5);}
+
+  .attribution{
+    margin-top:48px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    font-size:12px;
+    line-height:1.7;
+    color:rgba(27,36,48,0.4);
+  }
+
+  @media (max-width:480px){
+    .intro h1{ font-size:32px; }
+    .scale{ gap:5px; }
+    .scale button{ padding:10px 2px; font-size:12px;}
+    .score-row{ grid-template-columns:22px 100px 1fr 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- progress trail, hidden on intro/results -->
+  <div id="trailWrap" class="trail-wrap hidden">
+    <div class="trail-count"><span id="trailCountText"></span><span>54 total</span></div>
+    <div class="trail-track"><div class="trail-fill" id="trailFill"></div></div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen intro">
+    <p class="eyebrow">A quiz in nine parts</p>
+    <h1>How do you meet<br><em>God?</em></h1>
+    <p>There isn't one right way to draw near to God — Scripture shows Abraham building altars, David dancing, Mary sitting quietly at Jesus' feet. Each found intimacy with God differently.</p>
+    <p>This quiz walks through nine <em style="font-style:italic;">sacred pathways</em> — ways people most naturally connect with God. Answer honestly, not with the answer you think you should give, and see which paths are yours.</p>
+    <div class="paths-preview" id="pathsPreview"></div>
+    <button class="primary" id="startBtn">Begin the quiz</button>
+    <p class="fine">54 statements, about 8–10 minutes. Score each 1 (not true at all) to 5 (very true).</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen hidden">
+    <div class="section-head">
+      <p class="sub">Score each statement from 1 (not true at all) to 5 (very true).</p>
+    </div>
+    <div id="questionsWrap"></div>
+    <div class="nav-row">
+      <button class="ghost" id="backBtn">Back</button>
+      <button class="primary" id="nextBtn" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen results hidden">
+    <p class="eyebrow">Your results</p>
+    <h1>Your sacred pathways</h1>
+    <p class="sub">Scores of 15 or higher (out of 30) point to a real tendency. Most people carry more than one — that's expected. Your worship doesn't have to look like anyone else's.</p>
+
+    <div class="chart-wrap" id="chartWrap"></div>
+
+    <div class="top-picks" id="topPicks"></div>
+
+    <div class="all-scores">
+      <p class="row-label">All nine, ranked</p>
+      <div id="allScores"></div>
+    </div>
+
+    <button class="ghost" id="retakeBtn" style="margin-top:36px;">Retake the quiz</button>
+
+    <div class="attribution">
+      Quiz content adapted from <em>Sacred Pathways: Discover Your Soul's Path to God</em> by Gary Thomas (Zondervan). This tool is an independent, unofficial study aid inspired by that framework — for the full book, including in‑depth guidance on each temperament, see the original work.
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- Data ---------------- */
+const TEMPERAMENTS = [
+  {
+    key:'naturalist', name:'The Naturalist',
+    tint:'#EFE6C9',
+    icon:'<circle cx="72" cy="26" r="10" fill="currentColor"/><path d="M8 78 L34 40 L50 60 L64 38 L92 78 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>',
+    blurb:'Given the choice, you\'d leave any building — however grand — to pray beside a river instead. Nature itself preaches to you; a walk in the woods or a quiet lake can teach you more than a sermon or a book ever could. You\'re close cousins with the contemplative, except it\'s creation, not just the inner world, that moves your heart to worship.',
+    statements:[
+      "I feel closest to God when I'm surrounded by what He has made — the mountains, the forests or the ocean.",
+      "I feel cut off if I have to spend too much time indoors, just listening to speakers or singing songs. Nothing makes me feel closer to God than being outside.",
+      "I would rather worship God by spending an hour beside a small brook than by participating in a group service.",
+      "If I could escape to a garden to pray on a cold day, walk through a meadow on a warm day and take a trip by myself to the mountains on another day, I would be very happy.",
+      "A picture book about nature's sanctuaries would be appealing to me.",
+      "Seeing God's beauty in nature is more moving to me than understanding new concepts, participating in a formal religious service or participating in social causes."
+    ]
+  },
+  {
+    key:'sensate', name:'The Sensate',
+    tint:'#DCEAE8',
+    icon:'<path d="M20 88 V50 A30 30 0 0 1 80 50 V88 Z" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="46" r="9" fill="none" stroke="currentColor" stroke-width="3"/><line x1="50" y1="20" x2="50" y2="88" stroke="currentColor" stroke-width="2.5"/>',
+    blurb:'You\'re drawn to the liturgical, the majestic, the grand — incense, intricate architecture, formal language, and classical music send your heart soaring. Where some might find a sensuous, sweeping service distracting, you find it opens the door straight to worship. Your five senses are God\'s most effective way in.',
+    statements:[
+      "I feel closest to God when I'm in a church that allows my senses to come alive — when I can see, smell, hear and almost taste His majesty.",
+      "I enjoy attending a \"high church\" service with a formal communion.",
+      "I'd have a difficult time worshiping in a church building that is plain and lacks a sense of awe or majesty. Beauty is very important to me, and I have a difficult time worshiping through second‑rate Christian art or music.",
+      "The words sensuous, colorful and aromatic are very appealing to me.",
+      "I'm naturally drawn to museums and concerts more than I'm inclined to take a walk in the woods, work in a soup kitchen or read a book by myself.",
+      "I would really enjoy drawing exercises or classical music playing in the background to improve my prayer life."
+    ]
+  },
+  {
+    key:'traditionalist', name:'The Traditionalist',
+    tint:'#EFDCDC',
+    icon:'<line x1="50" y1="18" x2="50" y2="85" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><line x1="28" y1="38" x2="72" y2="38" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+    blurb:'You\'re fed by the historic dimensions of faith — ritual, symbol, sacrament, sacrifice. Regular attendance, tithing, keeping the Sabbath: these aren\'t hoops to jump through, they\'re the structure your faith needs to stand on. Praying words that generations before you have prayed adds a depth that spontaneity can\'t quite reach.',
+    statements:[
+      "I feel closest to God when I'm participating in a familiar form of worship that has memories dating back to my childhood. Rituals and traditions move me more than anything else.",
+      "I begin to feel closest to God when I lay something on the altar, sacrificing it for Him.",
+      "The words tradition and history are very appealing to me.",
+      "Participating in a formal liturgy or \"prayer book\" service, developing symbols that I can place in my car, home or office, and developing a Christian calendar for our family to follow are activities I would enjoy.",
+      "A book on symbolism and liturgy in personal worship would be appealing to me.",
+      "I would really enjoy developing a personal rule (or ritual) of prayer."
+    ]
+  },
+  {
+    key:'activist', name:'The Activist',
+    tint:'#EFE6C9',
+    icon:'<line x1="30" y1="14" x2="30" y2="88" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M30 20 L76 32 L30 46 Z" fill="currentColor"/>',
+    blurb:'You serve a God of justice, and Jesus clearing the temple might be your favorite scene in Scripture. Worship, to you, looks like standing against evil and calling out sin — you\'d rather step into the rain to confront a wrong than sit alone reading or praying. Church is where you recharge before heading back out to the fight.',
+    statements:[
+      "I feel closest to God when I am cooperating with Him in standing up for His justice: writing letters to government officials and newspaper editors, picketing at a place of injustice, urging people to vote or becoming informed about current issues.",
+      "I get very frustrated if I see apathetic Christians who don't become active. I want to drop everything else I'm doing and help the church overcome its apathy.",
+      "The terms courageous confrontation and social activism are very appealing to me.",
+      "Activities such as confronting a social evil, attending a meeting of the local school board to challenge the new curriculum and volunteering on a political campaign are important to me.",
+      "A well-known book on confronting modern injustice would be an important book for me to read.",
+      "I would rather stand in the rain for an hour to confront an evil than sit in a room by myself for an hour and pray, take a walk through the woods or spend an hour reading a book."
+    ]
+  },
+  {
+    key:'ascetic', name:'The Ascetic',
+    tint:'#DCEAE8',
+    icon:'<rect x="42" y="45" width="16" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 18 C 43 29, 57 31, 50 45" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+    blurb:'You want nothing more than to be left alone with God — no liturgy, no noise, nothing to distract, just silence. Even in a crowd you can feel a little apart, tuned to something quieter than the room around you. An uncluttered, disciplined life isn\'t a sacrifice to you; it\'s what lets you finally hear.',
+    statements:[
+      "I feel closest to God when I am alone and there is nothing to distract me from focusing on His presence.",
+      "I would describe my faith as more \"internal\" than \"external.\"",
+      "The words silence, solitude and discipline are very appealing to me.",
+      "Taking an overnight retreat by myself at a monastery where I could spend large amounts of time alone in a small room, praying, studying God's Word and fasting for one or more days are all activities I would enjoy.",
+      "I would enjoy reading a book on monastic prayer and practice.",
+      "I would really enjoy spending time on a night watch, taking a short vow of silence or simplifying my life."
+    ]
+  },
+  {
+    key:'caregiver', name:'The Caregiver',
+    tint:'#EFDCDC',
+    icon:'<path d="M50 82 C20 60,15 35,35 25 C45 20,50 30,50 30 C50 30,55 20,65 25 C85 35,80 60,50 82 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><line x1="50" y1="41" x2="50" y2="59" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="41" y1="50" x2="59" y2="50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+    blurb:'You see Christ most clearly in the poor and the needy, and your faith is built up through people, not solitude. A meal delivered, a car fixed, a quiet hour at someone\'s bedside — this is where you feel God\'s power at work. What wears other people down tends to be exactly what fills you back up.',
+    statements:[
+      "I feel closest to God when I see Him in the needy, the poor, the sick and the imprisoned. I feel God's presence most strongly when I am sitting quietly by the bed of someone who is lonely or ill or when I am taking a meal to someone in need.",
+      "I grow weary of Christians who spend their time singing songs while a sick neighbor goes without a hot meal or a family in need doesn't get help fixing their car.",
+      "The words service and compassion are very appealing to me.",
+      "I sense God's power when I am counseling a friend who has lost a job, preparing meals for or fixing the car of a family in need, or spending a week at an orphanage.",
+      "A book on practical ways to help your neighbor would be very appealing to me.",
+      "I would rather nurse someone to health or help repair someone's house than teach an adult Sunday school class, go on a prayer and fasting retreat or take a lonely walk in the woods."
+    ]
+  },
+  {
+    key:'enthusiast', name:'The Enthusiast',
+    tint:'#EFE6C9',
+    icon:'<circle cx="50" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="4"/><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="70" y1="50" x2="85" y2="50"/><line x1="64.14" y1="64.14" x2="74.75" y2="74.75"/><line x1="50" y1="70" x2="50" y2="85"/><line x1="35.86" y1="64.14" x2="25.25" y2="74.75"/><line x1="30" y1="50" x2="15" y2="50"/><line x1="35.86" y1="35.86" x2="25.25" y2="25.25"/><line x1="50" y1="30" x2="50" y2="15"/><line x1="64.14" y1="35.86" x2="74.75" y2="25.25"/></g>',
+    blurb:'Excitement and mystery are your spiritual lifeblood — you\'re a cheerleader for God, hands raised, ready to shout "Amen!" Concepts alone don\'t satisfy you; you need to feel God moving, not just understand that He does. If a service doesn\'t stir your heart, something feels genuinely missing.',
+    statements:[
+      "I feel closest to God when my heart is sent soaring and I feel like I want to burst, worship God all day long and shout out His name. Celebrating God and His love is my favorite form of worship.",
+      "God is an exciting God, and we should be excited about worshiping Him. I don't understand how some Christians can say they love God, and then act like they're going to a funeral whenever they walk into church.",
+      "The words celebration and joy are very appealing to me.",
+      "I would enjoy attending a workshop on learning to worship through dance or a worship session with contemporary music. I expect that God is going to move in some unexpected ways.",
+      "I would enjoy reading a book on the mystery and excitement of walking with God.",
+      "I spend more money on music and worship downloads than on books."
+    ]
+  },
+  {
+    key:'contemplative', name:'The Contemplative',
+    tint:'#DCEAE8',
+    icon:'<path d="M50 82 C20 60,15 35,35 25 C45 20,50 30,50 30 C50 30,55 20,65 25 C85 35,80 60,50 82 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M50 40 C46 46,46 52,50 57 C54 52,54 46,50 40 Z" fill="currentColor"/>',
+    blurb:'You think of God less as Master and more as Lover and Bridegroom — the Song of Songs speaks to you the way other passages speak to others. It\'s not primarily about serving God or accomplishing things in His name; it\'s about loving Him as purely and deeply as you know how, the way Mary sat at Jesus\' feet.',
+    statements:[
+      "I feel closest to God when my emotions are awakened, when God quietly touches my heart, tells me that He loves me and makes me feel like I'm His closest friend. I would rather be alone with God contemplating His love than participating in a formal liturgy or being distracted by a walk outside.",
+      "The most difficult times in my faith are when I can't feel God's presence within me.",
+      "The words lover, intimacy and heart are very appealing to me.",
+      "I really enjoy having 30 minutes of uninterrupted time each day to sit in quiet prayer and \"hold hands\" with God, writing love letters to Him and enjoying His presence.",
+      "I would enjoy reading a book on friendship and intimacy with God.",
+      "When I think of God, I think of love, friendship and adoration more than anything."
+    ]
+  },
+  {
+    key:'intellectual', name:'The Intellectual',
+    tint:'#EFDCDC',
+    icon:'<path d="M50 30 C40 24,25 24,15 28 V78 C25 74,40 74,50 80 C60 74,75 74,85 78 V28 C75 24,60 24,50 30 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><line x1="50" y1="30" x2="50" y2="80" stroke="currentColor" stroke-width="2.5"/>',
+    blurb:'You live in the world of concepts — doctrine, theology, the details of what you actually believe and why. Faith, for you, is something to be understood as much as felt, and you feel closest to God the moment something about Him finally clicks into place.',
+    statements:[
+      "I feel closer to God when I learn something new about Him that I didn't understand before. My mind needs to be stimulated. It's very important to me that I know exactly what I believe.",
+      "I get frustrated when the church focuses too much on feelings and spiritual experience. Of far more importance is the need to understand the Christian faith and to have proper doctrine.",
+      "The words concepts and truth are very appealing to me.",
+      "I feel close to God when I participate in several hours of uninterrupted study time — reading God's Word or good Christian books and then perhaps having an opportunity to teach or participate in a discussion with a small group.",
+      "Books on apologetics or theology would be appealing to me.",
+      "I spend more money on books than music."
+    ]
+  }
+];
+
+/* ---------------- Flatten + shuffle questions ---------------- */
+// Each entry keeps its category (tIdx) so scoring still works, but the
+// on-screen order is randomized every run so nobody can tell which
+// statements belong together or guess what's being measured.
+function buildShuffledOrder(){
+  const flat = [];
+  TEMPERAMENTS.forEach((t, tIdx)=>{
+    t.statements.forEach((text, qIdx)=>{
+      flat.push({ tIdx, qIdx, text });
+    });
+  });
+  // Fisher-Yates shuffle
+  for(let i=flat.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [flat[i], flat[j]] = [flat[j], flat[i]];
+  }
+  return flat;
+}
+
+/* ---------------- State ---------------- */
+let order = buildShuffledOrder();
+let pos = -1; // -1 = intro, 0..order.length-1 = a question, order.length = results
+const answers = TEMPERAMENTS.map(t => new Array(t.statements.length).fill(0));
+
+/* ---------------- Elements ---------------- */
+const screenIntro = document.getElementById('screen-intro');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResults = document.getElementById('screen-results');
+const trailWrap = document.getElementById('trailWrap');
+const trailFill = document.getElementById('trailFill');
+const trailCountText = document.getElementById('trailCountText');
+const pathsPreview = document.getElementById('pathsPreview');
+
+TEMPERAMENTS.forEach(t=>{
+  const chip = document.createElement('span');
+  chip.className='path-chip';
+  chip.textContent=t.name.replace('The ','');
+  pathsPreview.appendChild(chip);
+});
+
+function renderTrail(){
+  const total = order.length;
+  trailCountText.textContent = `Question ${pos+1} of ${total}`;
+  trailFill.style.width = `${(pos/total)*100}%`;
+}
+
+function showScreen(name){
+  screenIntro.classList.toggle('hidden', name!=='intro');
+  screenQuiz.classList.toggle('hidden', name!=='quiz');
+  screenResults.classList.toggle('hidden', name!=='results');
+  trailWrap.classList.toggle('hidden', name!=='quiz');
+}
+
+/* ---------------- Quiz rendering ---------------- */
+const questionsWrap=document.getElementById('questionsWrap');
+const nextBtn=document.getElementById('nextBtn');
+const backBtn=document.getElementById('backBtn');
+
+function renderQuestion(p){
+  const item = order[p];
+  questionsWrap.innerHTML='';
+  const q=document.createElement('div');
+  q.className='question';
+  const para=document.createElement('p');
+  para.textContent=item.text;
+  q.appendChild(para);
+  const scale=document.createElement('div');
+  scale.className='scale';
+  for(let v=1; v<=5; v++){
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=v;
+    if(answers[item.tIdx][item.qIdx]===v) b.classList.add('selected');
+    b.addEventListener('click',()=>{
+      answers[item.tIdx][item.qIdx]=v;
+      [...scale.children].forEach(c=>c.classList.remove('selected'));
+      b.classList.add('selected');
+      updateNextEnabled(p);
+    });
+    scale.appendChild(b);
+  }
+  q.appendChild(scale);
+  const cap=document.createElement('div');
+  cap.className='scale-caption';
+  cap.innerHTML='<span>Not true at all</span><span>Very true</span>';
+  q.appendChild(cap);
+  questionsWrap.appendChild(q);
+
+  updateNextEnabled(p);
+  backBtn.style.visibility = p===0 ? 'hidden' : 'visible';
+  renderTrail();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateNextEnabled(p){
+  const item = order[p];
+  const answered = answers[item.tIdx][item.qIdx] > 0;
+  nextBtn.disabled=!answered;
+  nextBtn.textContent = p===order.length-1 ? 'See my results' : 'Continue';
+}
+
+document.getElementById('startBtn').addEventListener('click',()=>{
+  pos=0;
+  showScreen('quiz');
+  renderQuestion(pos);
+});
+
+backBtn.addEventListener('click',()=>{
+  if(pos>0){
+    pos--;
+    renderQuestion(pos);
+  }
+});
+
+nextBtn.addEventListener('click',()=>{
+  if(pos<order.length-1){
+    pos++;
+    renderQuestion(pos);
+  } else {
+    showResults();
+  }
+});
+
+/* ---------------- Results ---------------- */
+function computeScores(){
+  return TEMPERAMENTS.map((t,i)=>({
+    key:t.key, name:t.name, blurb:t.blurb, icon:t.icon, tint:t.tint,
+    score: answers[i].reduce((a,b)=>a+b,0)
+  }));
+}
+
+function showResults(){
+  const scores = computeScores();
+  const ranked = [...scores].sort((a,b)=>b.score-a.score);
+
+  renderRadar(scores);
+
+  // top picks (>=15, top 3 max)
+  const topPicksEl=document.getElementById('topPicks');
+  topPicksEl.innerHTML='';
+  const strong = ranked.filter(s=>s.score>=15).slice(0,3);
+  const toShow = strong.length ? strong : ranked.slice(0,1);
+  toShow.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='pick-card';
+    card.style.setProperty('--tint', s.tint);
+    card.innerHTML=`
+      <div class="pick-visual" style="background:${s.tint};">
+        <svg viewBox="0 0 100 100" width="52" height="52" style="color:var(--ink);">${s.icon}</svg>
+      </div>
+      <div class="pick-body">
+        <div class="pick-top">
+          <h3>${s.name}</h3>
+          <span class="score">${s.score} / 30</span>
+        </div>
+        <p>${s.blurb}</p>
+      </div>
+    `;
+    topPicksEl.appendChild(card);
+  });
+
+  const allEl=document.getElementById('allScores');
+  allEl.innerHTML='';
+  ranked.forEach(s=>{
+    const row=document.createElement('div');
+    row.className='score-row';
+    row.innerHTML=`
+      <div class="row-icon" style="background:${s.tint};">
+        <svg viewBox="0 0 100 100" width="16" height="16" style="color:var(--ink);">${s.icon}</svg>
+      </div>
+      <span class="name">${s.name.replace('The ','')}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(s.score/30*100)}%"></div></div>
+      <span class="num">${s.score}</span>
+    `;
+    allEl.appendChild(row);
+  });
+
+  showScreen('results');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderRadar(scores){
+  const size=320, cx=size/2, cy=size/2, maxR=118, n=scores.length;
+  const angle=i => (Math.PI*2*i/n) - Math.PI/2;
+  const pt = (i, r) => [cx + r*Math.cos(angle(i)), cy + r*Math.sin(angle(i))];
+
+  let rings='';
+  [0.25,0.5,0.75,1].forEach(f=>{
+    let pts=[];
+    for(let i=0;i<n;i++){ pts.push(pt(i,maxR*f).join(',')); }
+    rings += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(27,36,48,0.12)" stroke-width="1"/>`;
+  });
+
+  let spokes='';
+  let labels='';
+  for(let i=0;i<n;i++){
+    const [x,y]=pt(i,maxR);
+    spokes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(27,36,48,0.1)" stroke-width="1"/>`;
+    const [lx,ly]=pt(i,maxR+22);
+    labels += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="rgba(27,36,48,0.5)">${scores[i].name.replace('The ','').slice(0,4).toUpperCase()}</text>`;
+  }
+
+  let dataPts=[];
+  for(let i=0;i<n;i++){
+    const r = (scores[i].score/30)*maxR;
+    dataPts.push(pt(i,r));
+  }
+  const dataPoly = dataPts.map(p=>p.join(',')).join(' ');
+  let dots='';
+  dataPts.forEach(([x,y])=>{
+    dots += `<circle cx="${x}" cy="${y}" r="3.5" fill="#B8863B" stroke="#fff" stroke-width="1.5"/>`;
+  });
+
+  const svg = `
+  <svg width="${size+60}" height="${size+30}" viewBox="0 0 ${size+60} ${size+30}" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(30,10)">
+      ${rings}
+      ${spokes}
+      <polygon points="${dataPoly}" fill="rgba(184,134,59,0.28)" stroke="#B8863B" stroke-width="2"/>
+      ${dots}
+      ${labels}
+    </g>
+  </svg>`;
+  document.getElementById('chartWrap').innerHTML = svg;
+}
+
+document.getElementById('retakeBtn').addEventListener('click',()=>{
+  answers.forEach(a=>a.fill(0));
+  order = buildShuffledOrder();
+  pos=-1;
+  showScreen('intro');
+  window.scrollTo({top:0});
+});
+
+showScreen('intro');
+</script>
+</body>
+</html>
